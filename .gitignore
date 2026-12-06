@@ -1,0 +1,10 @@
+# Tes vraies données (contacts réels) : on ne les publie JAMAIS sur GitHub.
+*.json
+*.json.bak
+.tmp_*
+# Exceptions : le fichier d'exemple (entreprises fictives).
+!exemple/*.json
+
+# Fichiers de Python
+__pycache__/
+*.pyc
