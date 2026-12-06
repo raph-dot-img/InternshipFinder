@@ -1,0 +1,244 @@
+/* style.css — Apparence de l'outil.
+ *
+ * Les couleurs sont dans des « variables » (--nom). Pour changer une
+ * couleur partout, il suffit de la changer ici, une seule fois.
+ * Le mode sombre (étape 7) changera seulement ces variables.
+ */
+
+:root {
+  --fond: #f6f7f9;
+  --surface: #ffffff;
+  --texte: #1f2328;
+  --texte-doux: #5b636e;
+  --bordure: #d8dde3;
+  --accent: #2563eb;
+  --accent-texte: #ffffff;
+  --danger: #c62828;
+  --rayon: 8px;
+
+  /* Couleurs des statuts (fond de ligne + bordure gauche),
+     calquées sur le tableur d'origine. */
+  --a_faire-fond: #ffe8cc;            --a_faire-bord: #f08c00;
+  --attente_entreprise-fond: #dbe8ff; --attente_entreprise-bord: #1c64d6;
+  --attendre-fond: #fff4b8;           --attendre-bord: #c9a300;
+  --refuse-fond: #ffdcdc;             --refuse-bord: #c62828;
+  --valide-fond: #d6f5de;             --valide-bord: #2b8a3e;
+}
+
+/* Un élément avec l'attribut « hidden » doit toujours être caché,
+   même si une autre règle lui donne display: grid ou flex. */
+[hidden] { display: none !important; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 15px;
+  background: var(--fond);
+  color: var(--texte);
+}
+
+a { color: var(--accent); }
+
+main { padding: 1rem 1.5rem 3rem; }
+
+/* --- En-tête --------------------------------------------------------- */
+
+.entete {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--bordure);
+}
+.entete h1 { font-size: 1.3rem; margin: 0; }
+.entete-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+/* --- Boutons et champs --------------------------------------------- */
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button.principal { background: var(--accent); color: var(--accent-texte); border-color: var(--accent); }
+button.discret { border-color: transparent; background: transparent; color: var(--accent); padding: 0.3rem 0.5rem; }
+button.discret:hover { text-decoration: underline; }
+button.danger { color: var(--danger); }
+button.lien { border: none; background: none; padding: 0; color: var(--accent); text-decoration: underline; }
+
+input, select, textarea {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
+:focus-visible { outline: 3px solid rgba(37, 99, 235, 0.45); outline-offset: 1px; }
+
+/* --- Filtres --------------------------------------------------------- */
+
+.filtres { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem; }
+.filtres input[type="search"] { flex: 1 1 18rem; }
+
+.compteur, .petit { color: var(--texte-doux); font-size: 0.85rem; }
+.compteur { margin: 0.25rem 0 0.75rem; }
+
+.vide {
+  padding: 2rem;
+  text-align: center;
+  background: var(--surface);
+  border: 1px dashed var(--bordure);
+  border-radius: var(--rayon);
+}
+
+.erreur-globale {
+  padding: 1rem;
+  background: var(--refuse-fond);
+  border-left: 6px solid var(--refuse-bord);
+  border-radius: var(--rayon);
+}
+
+/* --- Tableau --------------------------------------------------------- */
+
+/* Sur un petit écran, le tableau défile horizontalement. */
+.tableau-conteneur { overflow-x: auto; }
+
+.tableau {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 4px;          /* petit espace entre les lignes */
+}
+.tableau th {
+  text-align: left;
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+  padding: 0 0.6rem;
+  white-space: nowrap;
+}
+.tableau th button.tri {
+  border: none; background: none; padding: 0.3rem 0;
+  font-weight: 600; color: inherit;
+}
+.tableau td {
+  padding: 0.55rem 0.6rem;
+  vertical-align: top;
+}
+
+/* Couleur de chaque ligne selon le statut. */
+.ligne td { background: var(--surface); }
+.ligne td:first-child { border-left: 6px solid var(--bordure); border-radius: var(--rayon) 0 0 var(--rayon); }
+.ligne td:last-child { border-radius: 0 var(--rayon) var(--rayon) 0; }
+
+.statut-a_faire td            { background: var(--a_faire-fond); }
+.statut-a_faire td:first-child            { border-left-color: var(--a_faire-bord); }
+.statut-attente_entreprise td { background: var(--attente_entreprise-fond); }
+.statut-attente_entreprise td:first-child { border-left-color: var(--attente_entreprise-bord); }
+.statut-attendre td           { background: var(--attendre-fond); }
+.statut-attendre td:first-child           { border-left-color: var(--attendre-bord); }
+.statut-refuse td             { background: var(--refuse-fond); }
+.statut-refuse td:first-child             { border-left-color: var(--refuse-bord); }
+.statut-valide td             { background: var(--valide-fond); }
+.statut-valide td:first-child             { border-left-color: var(--valide-bord); }
+
+.select-statut { background: rgba(255, 255, 255, 0.7); }
+/* Un numéro de téléphone ne doit pas être coupé sur deux lignes. */
+.tableau a[href^="tel:"] { white-space: nowrap; }
+.actions { white-space: nowrap; text-align: right; }
+
+.badge {
+  display: inline-block;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+}
+.badge-retard { background: var(--danger); }
+.badge-jour { background: #e8590c; }
+
+/* --- Fenêtres (dialog) ----------------------------------------------- */
+
+dialog {
+  width: min(44rem, 95vw);
+  max-height: 92vh;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--texte);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+
+.formulaire { padding: 1.25rem 1.5rem; }
+.formulaire h2 { margin-top: 0; font-size: 1.2rem; }
+.formulaire h3 { font-size: 1rem; margin-bottom: 0.25rem; }
+
+fieldset {
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem 1rem;
+}
+legend { font-weight: 600; padding: 0 0.3rem; }
+
+.grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 0.75rem;
+}
+.champ { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; margin-bottom: 0.5rem; }
+.grille .champ { margin-bottom: 0; }
+.champ.large { grid-column: 1 / -1; }
+
+.boutons { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1rem; }
+
+.erreur-formulaire {
+  color: var(--danger);
+  background: var(--refuse-fond);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--rayon);
+}
+
+.ligne-periode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--bordure);
+}
+.ligne-periode input[name="nom"] { flex: 1 1 12rem; }
+
+/* --- Messages temporaires ------------------------------------------- */
+
+.toasts {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 10;
+}
+.toast {
+  padding: 0.6rem 1rem;
+  border-radius: var(--rayon);
+  background: #1f2328;
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  max-width: 22rem;
+}
+.toast-erreur { background: var(--danger); }

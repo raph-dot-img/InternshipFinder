@@ -4,34 +4,52 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Internship Finder</title>
-  <style>
-    /* Page provisoire (étape 1). La vraie interface arrive à l'étape 2. */
-    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
-    .ok { color: #1b7f3b; } .ko { color: #b3261e; }
-    pre { background: #f3f3f3; padding: 1rem; overflow: auto; }
-  </style>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <h1>Internship Finder</h1>
-  <p id="etat">Connexion au serveur…</p>
-  <pre id="resume"></pre>
-  <script>
-    // Vérifie que le serveur répond et affiche un résumé des données.
-    Promise.all([fetch("/api/info").then(r => r.json()),
-                 fetch("/api/donnees").then(r => r.json())])
-      .then(([info, donnees]) => {
-        document.getElementById("etat").innerHTML =
-          '<span class="ok">Le serveur fonctionne.</span>';
-        document.getElementById("resume").textContent =
-          "Fichier : " + info.fichier + "\n" +
-          "Périodes : " + donnees.periodes.length + "\n" +
-          "Entreprises : " + donnees.entreprises.length + "\n" +
-          "Candidatures : " + donnees.candidatures.length;
-      })
-      .catch(() => {
-        document.getElementById("etat").innerHTML =
-          '<span class="ko">Le serveur ne répond pas.</span>';
-      });
-  </script>
+  <!-- En-tête : titre + boutons principaux -->
+  <header class="entete">
+    <h1>Internship Finder</h1>
+    <div class="entete-actions">
+      <button type="button" id="btn-periodes">Périodes</button>
+      <button type="button" id="btn-nouvelle" class="principal">+ Nouvelle candidature</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Message affiché si le serveur ne répond pas -->
+    <p id="erreur-globale" class="erreur-globale" hidden></p>
+
+    <!-- Barre de recherche et filtres -->
+    <section class="filtres" aria-label="Filtres">
+      <input type="search" id="filtre-texte" placeholder="Rechercher (entreprise, ville, contact…)">
+      <select id="filtre-statut" aria-label="Filtrer par statut"></select>
+      <select id="filtre-periode" aria-label="Filtrer par période"></select>
+      <select id="filtre-ville" aria-label="Filtrer par ville"></select>
+      <button type="button" id="btn-effacer-filtres" class="discret">Effacer les filtres</button>
+    </section>
+
+    <p id="compteur" class="compteur"></p>
+
+    <!-- Le tableau des candidatures (rempli par js/tableau.js) -->
+    <div class="tableau-conteneur">
+      <table id="tableau" class="tableau">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p id="vide" class="vide" hidden></p>
+  </main>
+
+  <!-- Fenêtres (remplies par js/formulaires.js) -->
+  <dialog id="dialogue-candidature"></dialog>
+  <dialog id="dialogue-periodes"></dialog>
+
+  <!-- Petits messages temporaires (« Enregistré », erreurs...) -->
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <!-- type="module" : permet d'utiliser import/export entre fichiers JS -->
+  <script type="module" src="/js/app.js"></script>
 </body>
 </html>

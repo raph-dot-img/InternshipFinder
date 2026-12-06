@@ -489,7 +489,13 @@ class Depot:
                 "relance_prevue": date_iso(entree.get("relance_prevue"),
                                            "relance prévue"),
                 "cree_le": aujourd_hui(),
-                "evenements": [],
+                # L'historique commence dès la création.
+                "evenements": [{
+                    "id": nouvel_id(),
+                    "date": aujourd_hui(),
+                    "type": "note",
+                    "commentaire": f"Candidature créée (statut : {STATUTS[statut]})",
+                }],
             }
             self.donnees["candidatures"].append(candidature)
             self._enregistrer()
