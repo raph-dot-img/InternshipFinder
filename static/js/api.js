@@ -39,9 +39,16 @@ export const api = {
   modifierEntreprise: (eid, e) => requete("PUT", `/api/entreprises/${id(eid)}`, e),
   supprimerEntreprise: (eid) => requete("DELETE", `/api/entreprises/${id(eid)}`),
 
+  ajouterContact: (eid, c) => requete("POST", `/api/entreprises/${id(eid)}/contacts`, c),
+  modifierContact: (eid, cid, c) => requete("PUT", `/api/entreprises/${id(eid)}/contacts/${id(cid)}`, c),
+  supprimerContact: (eid, cid) => requete("DELETE", `/api/entreprises/${id(eid)}/contacts/${id(cid)}`),
+
   ajouterCandidature: (c) => requete("POST", "/api/candidatures", c),
   modifierCandidature: (aid, c) => requete("PUT", `/api/candidatures/${id(aid)}`, c),
   supprimerCandidature: (aid) => requete("DELETE", `/api/candidatures/${id(aid)}`),
   changerStatut: (aid, statut, commentaire = "") =>
     requete("POST", `/api/candidatures/${id(aid)}/statut`, { statut, commentaire }),
+  ajouterEvenement: (aid, v) => requete("POST", `/api/candidatures/${id(aid)}/evenements`, v),
+  supprimerEvenement: (aid, vid) =>
+    requete("DELETE", `/api/candidatures/${id(aid)}/evenements/${id(vid)}`),
 };
