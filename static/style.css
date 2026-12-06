@@ -136,21 +136,20 @@ input, select, textarea {
   vertical-align: top;
 }
 
-/* Couleur de chaque ligne selon le statut. */
-.ligne td { background: var(--surface); }
-.ligne td:first-child { border-left: 6px solid var(--bordure); border-radius: var(--rayon) 0 0 var(--rayon); }
-.ligne td:last-child { border-radius: 0 var(--rayon) var(--rayon) 0; }
+/* Couleur selon le statut.
+   Chaque classe statut-xxx définit deux variables (--s-fond, --s-bord).
+   Les lignes du tableau ET les cartes de la fiche les utilisent. */
+.statut-a_faire            { --s-fond: var(--a_faire-fond);            --s-bord: var(--a_faire-bord); }
+.statut-attente_entreprise { --s-fond: var(--attente_entreprise-fond); --s-bord: var(--attente_entreprise-bord); }
+.statut-attendre           { --s-fond: var(--attendre-fond);           --s-bord: var(--attendre-bord); }
+.statut-refuse             { --s-fond: var(--refuse-fond);             --s-bord: var(--refuse-bord); }
+.statut-valide             { --s-fond: var(--valide-fond);             --s-bord: var(--valide-bord); }
 
-.statut-a_faire td            { background: var(--a_faire-fond); }
-.statut-a_faire td:first-child            { border-left-color: var(--a_faire-bord); }
-.statut-attente_entreprise td { background: var(--attente_entreprise-fond); }
-.statut-attente_entreprise td:first-child { border-left-color: var(--attente_entreprise-bord); }
-.statut-attendre td           { background: var(--attendre-fond); }
-.statut-attendre td:first-child           { border-left-color: var(--attendre-bord); }
-.statut-refuse td             { background: var(--refuse-fond); }
-.statut-refuse td:first-child             { border-left-color: var(--refuse-bord); }
-.statut-valide td             { background: var(--valide-fond); }
-.statut-valide td:first-child             { border-left-color: var(--valide-bord); }
+.ligne td { background: var(--s-fond, var(--surface)); }
+.ligne td:first-child { border-left: 6px solid var(--s-bord, var(--bordure)); border-radius: var(--rayon) 0 0 var(--rayon); }
+.ligne td:last-child { border-radius: 0 var(--rayon) var(--rayon) 0; }
+.nom-entreprise { color: inherit; font-weight: 700; text-decoration: none; }
+.nom-entreprise:hover { text-decoration: underline; }
 
 .select-statut { background: rgba(255, 255, 255, 0.7); }
 /* Un numéro de téléphone ne doit pas être coupé sur deux lignes. */
@@ -242,3 +241,81 @@ legend { font-weight: 600; padding: 0 0.3rem; }
   max-width: 22rem;
 }
 .toast-erreur { background: var(--danger); }
+
+/* --- Fiche entreprise ------------------------------------------------ */
+
+.fiche { max-width: 70rem; margin: 0 auto; }
+.retour { display: inline-block; margin-bottom: 0.75rem; }
+
+.fiche-entete {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.fiche-entete h2 { margin: 0; font-size: 1.5rem; }
+.fiche h3 { font-size: 1.05rem; margin: 0 0 0.5rem; }
+
+/* Deux blocs côte à côte (coordonnées / contacts), l'un sous l'autre sur mobile. */
+.fiche-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.bloc {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: 1rem;
+}
+.notes { white-space: pre-wrap; }   /* garde les retours à la ligne des notes */
+
+.infos { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 0.75rem; }
+.infos dt { color: var(--texte-doux); }
+.infos dd { margin: 0; overflow-wrap: anywhere; }
+
+.liste-contacts { list-style: none; margin: 0 0 0.5rem; padding: 0; }
+.liste-contacts li { padding: 0.5rem 0; border-bottom: 1px solid var(--bordure); }
+.liste-contacts li:last-child { border-bottom: none; }
+
+.formulaire-ligne { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-end; margin: 0.5rem 0; }
+.formulaire-ligne .champ { margin: 0; flex: 1 1 9rem; }
+.formulaire-ligne .champ.large { flex: 3 1 16rem; }
+
+/* Carte d'une candidature : couleur du statut. */
+.carte {
+  background: var(--s-fond, var(--surface));
+  border-left: 6px solid var(--s-bord, var(--bordure));
+  border-radius: var(--rayon);
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+.carte-entete { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; justify-content: space-between; }
+.carte-reglages { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.ajout-evenement {
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: var(--rayon);
+  padding: 0.25rem 0.75rem;
+  margin: 0.75rem 0;
+}
+
+/* Frise chronologique : une ligne verticale avec un point par événement. */
+.frise { list-style: none; margin: 0; padding: 0 0 0 1.25rem; border-left: 2px solid var(--s-bord, var(--bordure)); }
+.frise li { position: relative; padding: 0.35rem 0 0.6rem; }
+.frise li::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.25rem - 6px);
+  top: 0.65rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--s-bord, var(--accent));
+  border: 2px solid var(--surface);
+}
+.frise .date { font-weight: 600; margin-right: 0.5rem; }
+.frise .type { font-weight: 600; }
+.frise .commentaire { display: block; white-space: pre-wrap; }

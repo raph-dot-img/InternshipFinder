@@ -25,7 +25,7 @@ export function el(balise, attributs = {}, ...enfants) {
       element.setAttribute(cle, valeur);
     }
   }
-  for (const enfant of enfants.flat()) {
+  for (const enfant of enfants.flat(Infinity)) {   // accepte des listes de listes
     if (enfant === null || enfant === undefined || enfant === false) continue;
     element.append(enfant instanceof Node ? enfant : String(enfant));
   }
@@ -40,6 +40,22 @@ export function aujourdhuiIso() {
   const mois = String(d.getMonth() + 1).padStart(2, "0");
   const jour = String(d.getDate()).padStart(2, "0");
   return `${d.getFullYear()}-${mois}-${jour}`;
+}
+
+/** Ajoute des jours à une date ISO. ajouterJours("2026-12-30", 7) -> "2027-01-06" */
+export function ajouterJours(iso, jours) {
+  const [annee, mois, jour] = iso.split("-").map(Number);
+  const d = new Date(annee, mois - 1, jour + jours);   // JS gère le changement de mois
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const jj = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${mm}-${jj}`;
+}
+
+/** Lien de recherche OpenStreetMap pour une adresse (ou "" si pas d'adresse). */
+export function lienCarte(entreprise) {
+  const adresse = [entreprise.adresse, entreprise.code_postal, entreprise.ville]
+    .filter(Boolean).join(" ");
+  return adresse ? "https://www.openstreetmap.org/search?query=" + encodeURIComponent(adresse) : "";
 }
 
 /** "2026-09-16" -> "16/09/2026". Renvoie "" si la date est vide. */

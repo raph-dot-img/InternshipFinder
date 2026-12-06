@@ -21,6 +21,13 @@
     <!-- Message affiché si le serveur ne répond pas -->
     <p id="erreur-globale" class="erreur-globale" hidden></p>
 
+    <!-- Vue « Fiche entreprise » (remplie par js/fiche.js).
+         Elle s'affiche quand l'adresse se termine par #/entreprise/<id>. -->
+    <section id="vue-fiche" class="fiche" hidden></section>
+
+    <!-- Vue « Liste » : filtres + tableau -->
+    <section id="vue-liste">
+
     <!-- Barre de recherche et filtres -->
     <section class="filtres" aria-label="Filtres">
       <input type="search" id="filtre-texte" placeholder="Rechercher (entreprise, ville, contact…)">
@@ -40,11 +47,13 @@
       </table>
     </div>
     <p id="vide" class="vide" hidden></p>
+    </section>
   </main>
 
   <!-- Fenêtres (remplies par js/formulaires.js) -->
   <dialog id="dialogue-candidature"></dialog>
   <dialog id="dialogue-periodes"></dialog>
+  <dialog id="dialogue-entreprise"></dialog>
 
   <!-- Petits messages temporaires (« Enregistré », erreurs...) -->
   <div id="toasts" class="toasts" aria-live="polite"></div>

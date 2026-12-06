@@ -144,6 +144,25 @@ class TestModifications(unittest.TestCase):
         self.depot.supprimer_entreprise(self.entreprise["id"])
         self.assertEqual(self.depot.donnees["candidatures"], [])
 
+    def test_contacts(self):
+        eid = self.entreprise["id"]
+        contact = self.depot.ajouter_contact(eid, {"nom": "M. Martin", "role": "Tuteur"})
+        self.depot.modifier_contact(eid, contact["id"], {"nom": "M. Martin", "telephone": "0600"})
+        self.assertEqual(self.depot.donnees["entreprises"][0]["contacts"][0]["telephone"], "0600")
+        self.depot.supprimer_contact(eid, contact["id"])
+        self.assertEqual(self.depot.donnees["entreprises"][0]["contacts"], [])
+
+    def test_contact_vide_refuse(self):
+        with self.assertRaises(ErreurDonnees):
+            self.depot.ajouter_contact(self.entreprise["id"], {"nom": " "})
+
+    def test_supprimer_evenement(self):
+        aid = self.candidature["id"]
+        c = self.depot.ajouter_evenement(aid, {"type": "appel"})   # date du jour par défaut
+        vid = c["evenements"][-1]["id"]
+        c = self.depot.supprimer_evenement(aid, vid)
+        self.assertNotIn(vid, [v["id"] for v in c["evenements"]])
+
     def test_champs_inconnus_ignores(self):
         e = self.depot.ajouter_entreprise({"nom": "Z", "pirate": "<script>"})
         self.assertNotIn("pirate", e)

@@ -211,7 +211,9 @@ function ligneTableau(ligne) {
   const types = etat.info.types_evenements;
   return el("tr", { class: `ligne statut-${candidature.statut}` },
     el("td", { "data-titre": "Entreprise" },
-      el("strong", {}, entreprise.nom),
+      // Clic sur le nom : ouvre la fiche de l'entreprise.
+      el("a", { class: "nom-entreprise", href: `#/entreprise/${encodeURIComponent(entreprise.id)}` },
+        entreprise.nom),
       entreprise.secteur && el("div", { class: "petit" }, entreprise.secteur)),
     el("td", { "data-titre": "Ville" }, entreprise.ville),
     celluleContact(entreprise),

@@ -51,9 +51,11 @@ function montrerErreur(zone, message) {
 /**
  * Ouvre la fenêtre de candidature.
  *   - sans argument : création (nouvelle entreprise ou entreprise existante) ;
- *   - avec un identifiant : modification de la candidature et de son entreprise.
+ *   - avec un identifiant : modification de la candidature et de son entreprise ;
+ *   - avec entrepriseImposee : création pour une entreprise déjà connue
+ *     (bouton « Postuler sur une autre période » de la fiche).
  */
-export function ouvrirFormulaireCandidature(candidatureId = null) {
+export function ouvrirFormulaireCandidature(candidatureId = null, entrepriseImposee = null) {
   const dialogue = document.getElementById("dialogue-candidature");
   const candidature = candidatureId
     ? etat.donnees.candidatures.find((c) => c.id === candidatureId)
@@ -94,13 +96,30 @@ export function ouvrirFormulaireCandidature(candidatureId = null) {
     });
   }
 
+  if (choixEntreprise && entrepriseImposee) {
+    choixEntreprise.value = entrepriseImposee;
+    choixEntreprise.dispatchEvent(new Event("change"));   // cache les champs
+  }
+
+  // Période proposée par défaut : celle de la candidature, sinon la première
+  // période libre pour l'entreprise imposée, sinon le filtre actif.
+  let periodeParDefaut = candidature ? candidature.periode_id : "";
+  if (entrepriseImposee) {
+    const prises = etat.donnees.candidatures
+      .filter((c) => c.entreprise_id === entrepriseImposee).map((c) => c.periode_id);
+    const libre = etat.donnees.periodes.find((p) => !prises.includes(p.id));
+    periodeParDefaut = libre ? libre.id : "";
+  } else if (creation && etat.filtres.periode !== "aucune") {
+    periodeParDefaut = etat.filtres.periode;
+  }
+
   // Bloc « Candidature » : période, statut (création seulement), relance.
   const selectStatut = el("select", { name: "statut" },
     Object.entries(etat.info.statuts).map(([code, libelle]) => el("option", { value: code }, libelle)));
   const blocCandidature = el("fieldset", { class: "grille" },
     el("legend", {}, "Candidature"),
     el("label", { class: "champ" }, el("span", {}, "Période de stage"),
-      selectPeriode(candidature ? candidature.periode_id : etat.filtres.periode !== "aucune" && etat.filtres.periode)),
+      selectPeriode(periodeParDefaut)),
     creation && el("label", { class: "champ" }, el("span", {}, "Statut"), selectStatut),
     el("label", { class: "champ" }, el("span", {}, "Relance prévue le"),
       el("input", { name: "relance_prevue", type: "date", value: candidature ? candidature.relance_prevue : "" })),
@@ -149,6 +168,43 @@ export function ouvrirFormulaireCandidature(candidatureId = null) {
   dialogue.replaceChildren(formulaire);
   dialogue.showModal();
   formulaire.querySelector("select, input").focus();
+}
+
+// ---------------------------------------------------------------------------
+// Fenêtre « Entreprise » (modifier les coordonnées depuis la fiche)
+// ---------------------------------------------------------------------------
+
+export function ouvrirFormulaireEntreprise(entrepriseId) {
+  const dialogue = document.getElementById("dialogue-entreprise");
+  const entreprise = entrepriseParId(entrepriseId);
+  const erreur = zoneErreur();
+  const formulaire = el("form", { class: "formulaire" },
+    el("h2", {}, `Modifier « ${entreprise.nom} »`),
+    el("fieldset", { class: "grille" },
+      el("legend", {}, "Entreprise"),
+      CHAMPS_ENTREPRISE.map((c) => champ(c, entreprise[c.nom])),
+      el("label", { class: "champ large" },
+        el("span", {}, "Notes"),
+        el("textarea", { name: "notes", rows: 4 }, entreprise.notes))),
+    erreur,
+    el("div", { class: "boutons" },
+      el("button", { type: "button", onclick: () => dialogue.close() }, "Annuler"),
+      el("button", { type: "submit", class: "principal" }, "Enregistrer")),
+    el("datalist", { id: "liste-villes" }, villesConnues().map((v) => el("option", { value: v }))),
+  );
+  formulaire.addEventListener("submit", async (evenement) => {
+    evenement.preventDefault();
+    try {
+      await api.modifierEntreprise(entreprise.id, Object.fromEntries(new FormData(formulaire)));
+      toast("Entreprise enregistrée.");
+      dialogue.close();
+      await recharger();
+    } catch (e) {
+      montrerErreur(erreur, e.message);
+    }
+  });
+  dialogue.replaceChildren(formulaire);
+  dialogue.showModal();
 }
 
 /** Crée l'entreprise (si nouvelle), puis la candidature. */
