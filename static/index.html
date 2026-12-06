@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Internship Finder</title>
+  <style>
+    /* Page provisoire (étape 1). La vraie interface arrive à l'étape 2. */
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; }
+    .ok { color: #1b7f3b; } .ko { color: #b3261e; }
+    pre { background: #f3f3f3; padding: 1rem; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>Internship Finder</h1>
+  <p id="etat">Connexion au serveur…</p>
+  <pre id="resume"></pre>
+  <script>
+    // Vérifie que le serveur répond et affiche un résumé des données.
+    Promise.all([fetch("/api/info").then(r => r.json()),
+                 fetch("/api/donnees").then(r => r.json())])
+      .then(([info, donnees]) => {
+        document.getElementById("etat").innerHTML =
+          '<span class="ok">Le serveur fonctionne.</span>';
+        document.getElementById("resume").textContent =
+          "Fichier : " + info.fichier + "\n" +
+          "Périodes : " + donnees.periodes.length + "\n" +
+          "Entreprises : " + donnees.entreprises.length + "\n" +
+          "Candidatures : " + donnees.candidatures.length;
+      })
+      .catch(() => {
+        document.getElementById("etat").innerHTML =
+          '<span class="ko">Le serveur ne répond pas.</span>';
+      });
+  </script>
+</body>
+</html>
