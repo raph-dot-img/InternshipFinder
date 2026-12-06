@@ -205,7 +205,7 @@ class Gestionnaire(BaseHTTPRequestHandler):
         # Sous Windows, le registre peut donner un mauvais type pour .js :
         # on force les types importants.
         type_mime = {".js": "text/javascript", ".css": "text/css",
-                     ".html": "text/html"}.get(
+                     ".html": "text/html", ".svg": "image/svg+xml"}.get(
             os.path.splitext(chemin_reel)[1], type_mime)
         if type_mime.startswith("text/"):
             type_mime += "; charset=utf-8"

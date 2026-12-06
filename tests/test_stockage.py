@@ -96,12 +96,17 @@ class TestModifications(unittest.TestCase):
     def test_statut_par_defaut(self):
         self.assertEqual(self.candidature["statut"], "a_faire")
 
+    def test_creation_ajoute_un_evenement(self):
+        self.assertEqual(len(self.candidature["evenements"]), 1)
+        self.assertIn("créée", self.candidature["evenements"][0]["commentaire"])
+
     def test_changer_statut_ajoute_un_evenement(self):
         c = self.depot.changer_statut(self.candidature["id"], "refuse", "Pas de place")
         self.assertEqual(c["statut"], "refuse")
-        self.assertEqual(len(c["evenements"]), 1)
-        self.assertEqual(c["evenements"][0]["type"], "changement_statut")
-        self.assertIn("Pas de place", c["evenements"][0]["commentaire"])
+        # 1er événement : la création ; 2e : le changement de statut.
+        self.assertEqual(len(c["evenements"]), 2)
+        self.assertEqual(c["evenements"][-1]["type"], "changement_statut")
+        self.assertIn("Pas de place", c["evenements"][-1]["commentaire"])
 
     def test_statut_inconnu_refuse(self):
         with self.assertRaises(ErreurDonnees):
@@ -131,7 +136,9 @@ class TestModifications(unittest.TestCase):
         aid = self.candidature["id"]
         self.depot.ajouter_evenement(aid, {"date": "2026-10-05", "type": "relance"})
         c = self.depot.ajouter_evenement(aid, {"date": "2026-09-30", "type": "appel"})
-        self.assertEqual([v["type"] for v in c["evenements"]], ["appel", "relance"])
+        types = [v["type"] for v in c["evenements"]]
+        # L'événement de création (daté d'aujourd'hui) arrive en dernier.
+        self.assertEqual(types[:2], ["appel", "relance"])
 
     def test_supprimer_entreprise_supprime_ses_candidatures(self):
         self.depot.supprimer_entreprise(self.entreprise["id"])
